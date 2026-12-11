@@ -845,3 +845,24 @@ footer {
   font-size: 0.92rem;
   line-height: 1.6;
 }
+
+/* =========================
+   News section
+   ========================= */
+.news-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.news-list li {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  line-height: 1.6;
+}
+.news-list li:last-child { border-bottom: none; }
+.news-date {
+  display: inline-block;
+  min-width: 7.5rem;
+  font-weight: 600;
+  color: var(--primary-dark);
+}
