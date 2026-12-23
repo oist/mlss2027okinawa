@@ -74,6 +74,7 @@
   <section id="news" class="container">
     <h2>News</h2>
     <ul class="news-list">
+      <li><span class="news-date">Dec 24, 2026</span> The tentative (near-final) <a href="#schedule">lecture schedule</a> has been posted. Minor changes are still possible.</li>
       <li><span class="news-date">Dec 14, 2026</span> Applications and registration for MLSS Okinawa 2027 are now closed. Thank you to everyone who applied.</li>
       <li><span class="news-date">Dec 12, 2026</span> <a href="http://ism.ac.jp/~fukumizu/" target="_blank" rel="noopener noreferrer">Kenji Fukumizu</a> (Institute of Statistical Mathematics) has joined our lineup of <a href="#speakers">confirmed speakers</a>.</li>
       <li><span class="news-date">Dec 11, 2026</span> <a href="https://www.salk.edu/scientist/terrence-sejnowski/" target="_blank" rel="noopener noreferrer">Terry Sejnowski</a> (Salk Institute / UC San Diego) and <a href="https://www.ms.k.u-tokyo.ac.jp/sugi/" target="_blank" rel="noopener noreferrer">Masashi Sugiyama</a> (University of Tokyo / RIKEN AIP) have joined our lineup of <a href="#speakers">confirmed speakers</a>.</li>
@@ -253,7 +254,7 @@
 
   <section id="schedule" class="container">
   <h2>Schedule</h2>
-  <p><strong>Tentative</strong> — the overall structure below is subject to change. Lecturers and lecture titles will be announced later.</p>
+  <p><strong>Tentative (near-final)</strong> — the lecture schedule below is nearly final, but minor changes are still possible. Most lecturers give two 90-minute lectures (Part I and Part II); lecture titles will be announced later.</p>
   <div class="schedule-wrap">
     <table class="schedule-table" id="scheduleTable" aria-label="MLSS schedule table">
       <thead>
@@ -339,8 +340,7 @@
   ];
 
   // =========================
-  // 3) Data — TENTATIVE overall structure only.
-  // Lecture assignments are not published yet (shown as "Lecture / TBA").
+  // 3) Data — TENTATIVE schedule (from the Dec 22, 2026 organizer draft).
   // scheduleData[YYYY-MM-DD][slotKey] = { type, speaker, title, abstract }
   // type: "talk" | "lecture" | "break" | "event" | "empty"
   // =========================
@@ -359,6 +359,31 @@
     "2027-03-10": { title:"Poster Session 5 with Dinner", abstract:"Poster session with dinner." }
   };
 
+  // Lectures: lectures[YYYY-MM-DD] = [09:00, 11:00, 14:00, 16:00] slot contents.
+  // [name, topic, label] → lecture; null → TBA; an array of such → several lectures in one slot.
+  const lectures = {
+    "2027-03-01": [null, ["Peter Richtárik","Distributed Optimization","Part I"], ["Pierre Alquier","PAC-Bayes Theory","Part I"], ["Pierre Alquier","PAC-Bayes Theory","Part II"]],
+    "2027-03-02": [["Shai Ben-David","Learning Theory","Part I"], ["Peter Richtárik","Distributed Optimization","Part II"], ["Danqi Chen","Language Models / NLP","Part I"], ["Danqi Chen","Language Models / NLP","Part II"]],
+    "2027-03-03": [["Shai Ben-David","Learning Theory","Part II"], ["Junya Honda","Bandits","Part I"], ["Junya Honda","Bandits","Part II"],
+                   [["Kenji Fukumizu","Statistical Machine Learning","Invited Lecture · 16:00–17:00"], ["Terry Sejnowski","Computational Neuroscience","Special Lecture · 17:00–18:00"]]],
+    "2027-03-04": [["Ichiro Takeuchi","Selective Inference","Part I"], ["Bo Han","Trustworthy ML","Part I"], ["Arnaud Doucet","Diffusion Models","Part I"], ["Arnaud Doucet","Diffusion Models","Part II"]],
+    "2027-03-05": [["Ichiro Takeuchi","Selective Inference","Part II"], ["Bo Han","Trustworthy ML","Part II"], ["Taiji Suzuki","Statistical Learning Theory","Part I"], ["Taiji Suzuki","Statistical Learning Theory","Part II"]],
+    "2027-03-08": [null, ["Sherry Yang","Representation Learning","Part I"], ["Arthur Gretton","Kernel Methods","Part I"], ["Arthur Gretton","Kernel Methods","Part II"]],
+    "2027-03-09": [["Marco Cuturi","Optimal Transport","Part I"], null, ["Sherry Yang","Representation Learning","Part II"], ["Randall Balestriero","World Models (JEPA)","Part I"]],
+    "2027-03-10": [["Gintare Karolina Dziugaite","Data Attribution","Part I"], ["Marco Cuturi","Optimal Transport","Part II"], ["Randall Balestriero","World Models (JEPA)","Part II"], ["Masashi Sugiyama","Weakly Supervised Learning","Invited Lecture"]],
+    "2027-03-11": [["Frank Wang","Computer Vision","Part I"], ["Frank Wang","Computer Vision","Part II"], ["Gintare Karolina Dziugaite","Data Attribution","Part II"], null],
+    "2027-03-12": [["Han Zhao","Robust Machine Learning","Part I"], ["Han Zhao","Robust Machine Learning","Part II"], null, null]
+  };
+  const lectureKeys = ["09:00-10:30","11:00-12:30","14:00-15:30","16:00-17:30"];
+  function lectureCell(x){
+    if (!x) return { type:"lecture", speaker:"TBA", title:"", abstract:"" };
+    if (Array.isArray(x[0])) return { type:"multi", items: x.map(lectureCell) };
+    const [name, topic, label] = x;
+    return { type: label.startsWith("Special") ? "special" : "lecture", speaker:name, title:`${topic} (${label})`, abstract:"" };
+  }
+  // Rows whose time differs on a given day
+  const timeOverrides = { "2027-03-03": { "16:00-17:30": "16:00–18:00" } };
+
   // Fixed (non-lecture) sessions
   const fixedSessions = {
     "2027-03-01": {
@@ -367,6 +392,7 @@
     },
     "2027-03-12": {
       "15:30-16:00": { type:"event", speaker:"Closing", title:"Closing Remarks", abstract:"Closing remarks." },
+      "14:00-15:30": { type:"event", speaker:"Student Highlights / Discussion", title:"", abstract:"Student highlights and discussion." },
       "16:00-17:30": { type:"empty", speaker:"", title:"", abstract:"" }
     }
   };
@@ -388,7 +414,7 @@
         cell = ev ? { type:"event", speaker:ev.title, title:"", abstract:ev.abstract }
                   : { type:"empty", speaker:"", title:"", abstract:"" };
       } else if (lectureSlots.has(s.key)){
-        cell = { type:"lecture", speaker:"Lecture", title:"TBA", abstract:"" };
+        cell = lectureCell(lectures[day]?.[lectureKeys.indexOf(s.key)]);
       }
       scheduleData[day][s.key] = cell;
     }
@@ -466,14 +492,24 @@ for(let rowIndex=0; rowIndex<slots.length; rowIndex++){
 
     // ===== Normal weekday =====
     const cellData = scheduleData?.[day]?.[slot.key];
-
     const td = document.createElement("td");
+    const items = cellData?.type === "multi" ? cellData.items : [cellData];
+    const altTime = timeOverrides[day]?.[slot.key];
+    if (altTime){
+      const t = document.createElement("div");
+      t.className = "slot-time";
+      t.textContent = altTime;
+      td.appendChild(t);
+    }
+    for (const cellData of items){
     const box = document.createElement("div");
     box.className = "session";
 
     if (cellData?.type === "break") box.classList.add("break");
     if (cellData?.type === "event") box.classList.add("event");
     if (cellData?.type === "empty") box.classList.add("empty");
+    if (cellData?.type === "lecture") box.classList.add("lecture");
+    if (cellData?.type === "special") box.classList.add("lecture", "special");
 
     const sp = document.createElement("p");
     sp.className = "speaker";
@@ -501,6 +537,7 @@ for(let rowIndex=0; rowIndex<slots.length; rowIndex++){
     }
 
     td.appendChild(box);
+    }
     tr.appendChild(td);
   }
 
